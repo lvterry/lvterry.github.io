@@ -4,10 +4,10 @@ const vm = require("node:vm");
 const ClassPage = require("../assets/js/classes.js");
 const { loadClassesYaml } = require("./classes-yaml.cjs");
 
-const TODAY = "2026-11-22";
+const TODAY = "2026-12-12";
 const BASELINE = {
-  spanish: { purchased: 44, attended: 34, remaining: 10, payments: 5, spend: 13200, sessions: 34 },
-  boxing: { purchased: 40, attended: 37, remaining: 3, payments: 4, spend: 16000, sessions: 37, onCard: 7, cardSize: 10 }
+  spanish: { purchased: 44, attended: 36, remaining: 8, payments: 5, spend: 13200, sessions: 36 },
+  boxing: { purchased: 40, attended: 38, remaining: 2, payments: 4, spend: 16000, sessions: 38, onCard: 8, cardSize: 10 }
 };
 
 function balances(courses, today) {
@@ -30,16 +30,17 @@ function assertBaseline(courses) {
     }
   }
   const spanish = got.spanish;
-  assert.equal(spanish.sessions.filter((session) => session.date > "2026-11-05").length, 1);
-  assert.equal(spanish.onCard, 1);
+  assert.equal(spanish.sessions.filter((session) => session.date > "2026-11-05").length, 3);
+  assert.equal(spanish.onCard, 3);
   assert.equal(spanish.cardSize, 10);
+  assert.equal(spanish.sessions.some((session) => session.date === "2026-12-12"), true);
+  assert.equal(got.boxing.sessions.some((session) => session.date === "2026-11-29"), true);
   assert.equal(got.boxing.sessions.some((session) => session.date === "2026-08-31"), false);
   assert.equal(got.boxing.lastPayment.date, "2026-08-31");
 }
 
 const yaml = fs.readFileSync("_data/classes.yml", "utf8");
 const snapshot = loadClassesYaml(yaml);
-assert.equal(snapshot.snapshot_as_of, "2026-11-22");
 const archived = ClassPage.coursesFromSnapshot(snapshot);
 assertBaseline(archived);
 assert.equal(ClassPage.colorFor("spanish"), "var(--course-spanish)");
@@ -197,7 +198,7 @@ function response(status, body) {
     onReady() {}
   });
   assert.equal(denied.source, "snapshot");
-  assert.match(ClassPage.staleBanner(snapshot).text, /2026\.11\.22 存档，不是实时数据/);
+  assert.match(ClassPage.staleBanner({ snapshot_as_of: "2026-11-22" }).text, /2026\.11\.22 存档，不是实时数据/);
   const live = await ClassPage.start({
     snapshot,
     load() {
@@ -218,10 +219,11 @@ function response(status, body) {
 
   const html = fs.readFileSync("class.html", "utf8");
   assert.match(html, /\/assets\/js\/classes\.js/);
-  assert.match(html, /id="sheet-status"/);
-  assert.match(html, /statusEl\.textContent = status\.text/);
-  assert.equal(html.includes("const DATA = {{ site.data.classes"), false);
-  assert.match(html, /const SNAPSHOT = \{\{ site\.data\.classes \| jsonify \}\}/);
+  assert.match(html, /const DATA = \{\{ site\.data\.classes \| jsonify \}\}/);
+  assert.match(html, /ClassPage\.coursesFromSnapshot\(DATA\)/);
+  assert.equal(html.includes("loadSheets"), false);
+  assert.equal(html.includes("SNAPSHOT"), false);
+  assert.equal(html.includes("sheet-status"), false);
   assert.equal(html.includes("AIza"), false);
   assert.equal(html.includes("access_token"), false);
   assert.equal(fs.readFileSync("assets/js/classes.js", "utf8").includes("eval("), false);
@@ -256,7 +258,7 @@ function response(status, body) {
     });
     return node;
   }
-  ["sheet-loading", "sheet-status", "glance", "courses"].forEach((id) => {
+  ["glance", "courses"].forEach((id) => {
     ids[id] = element("div");
     ids[id].id = id;
   });
@@ -306,90 +308,31 @@ function response(status, body) {
     d3: { max: () => 2, scaleBand: scale, scaleLinear: scale, axisLeft: axis, axisBottom: axis, select: () => chain() }
   });
   context.window.matchMedia = context.window.matchMedia;
+  let sheetLoads = 0;
   const realLoad = ClassPage.loadSheets;
-  ClassPage.loadSheets = () => Promise.resolve({
-    courses: [{ course_key: "spanish", label: "西班牙语课", emoji: "🇪🇸", sort_order: 1 }],
-    sessions: [{ course_key: "spanish", date: "2026-11-10", mode: "线下", note: "<img src=x onerror=alert(1)>" }],
-    payments: [{ course_key: "spanish", date: "2026-11-05", amount: "¥3,000", credits: 10, note: "第5次交费" }]
-  });
+  ClassPage.loadSheets = () => {
+    sheetLoads += 1;
+    return Promise.reject(new Error("page must not read the sheet"));
+  };
   const source = html.slice(html.lastIndexOf("<script>") + "<script>".length, html.lastIndexOf("</script>"))
-    .replace("{{ site.data.classes | jsonify }}", JSON.stringify({ snapshot_as_of: "2026-11-22", courses: [] }));
+    .replace("{{ site.data.classes | jsonify }}", JSON.stringify({
+      courses: [{
+        key: "spanish",
+        label: "西班牙语课",
+        emoji: "🇪🇸",
+        payments: [{ date: "2026-11-05", amount: 3000, credits: 10, note: "第5次交费" }],
+        sessions: [{ date: "2026-11-10", mode: "线下", note: "<img src=x onerror=alert(1)>" }]
+      }]
+    }));
   vm.runInContext(source, context);
-  await new Promise((resolve) => setImmediate(resolve));
-  await new Promise((resolve) => setImmediate(resolve));
-  assert.equal(ids["sheet-status"].hidden, true);
-  assert.equal(ids["sheet-status"].textContent, "");
+  assert.equal(sheetLoads, 0);
   assert.match(ids.glance._html, /剩 9 节/);
   assert.match(ids["sessions-spanish"]._html, /&lt;img/);
   assert.equal(ids["sessions-spanish"]._html.includes("<img"), false);
   assert.match(ids["payments-spanish"]._html, /¥3,000/);
+  assert.match(ids["sessions-spanish"]._html, /2026\.11\.10/);
   ClassPage.loadSheets = realLoad;
 
-  const fetched = [];
-  const liveTables = await ClassPage.loadSheets({
-    fetch(url, init) {
-      fetched.push({ url: String(url), credentials: init && init.credentials, cache: init && init.cache });
-      return fetch(url, init);
-    },
-    document: null,
-    timeoutMs: 15000
-  });
-  assert.equal(fetched.length >= 3, true);
-  assert.equal(fetched.every((call) => call.credentials === "omit" && call.cache === "no-store"), true);
-  assert.equal(fetched.every((call) => call.url.startsWith("https://docs.google.com/spreadsheets/d/" + ClassPage.SHEET_ID + "/")), true);
-  assert.equal(fetched.some((call) => /[?&](key|access_token)=/.test(call.url)), false);
-  const liveCourses = ClassPage.assemble(liveTables);
-  const liveBalances = balances(liveCourses);
-  const summaryText = await (await fetch(
-    "https://docs.google.com/spreadsheets/d/" + ClassPage.SHEET_ID + "/gviz/tq?tqx=out:json&gid=1799790277&_=" + Date.now(),
-    { cache: "no-store", credentials: "omit" }
-  )).text();
-  const summary = ClassPage.rowsFromGvizText(summaryText);
-  console.log("live balances", JSON.stringify({
-    sessions: liveTables.sessions.length,
-    payments: liveTables.payments.length,
-    spanish: {
-      purchased: liveBalances.spanish.purchased,
-      attended: liveBalances.spanish.attended,
-      remaining: liveBalances.spanish.remaining,
-      payments: liveBalances.spanish.payments.length,
-      spend: liveBalances.spanish.spend,
-      onCard: liveBalances.spanish.onCard,
-      cardSize: liveBalances.spanish.cardSize
-    },
-    boxing: {
-      purchased: liveBalances.boxing.purchased,
-      attended: liveBalances.boxing.attended,
-      remaining: liveBalances.boxing.remaining,
-      payments: liveBalances.boxing.payments.length,
-      spend: liveBalances.boxing.spend,
-      onCard: liveBalances.boxing.onCard,
-      cardSize: liveBalances.boxing.cardSize
-    }
-  }));
-  for (const course of liveCourses) {
-    assert.equal(course.sessions.every((session) => /^\d{4}-\d{2}-\d{2}$/.test(session.date)), true, course.key);
-    assert.equal(course.payments.every((payment) => /^\d{4}-\d{2}-\d{2}$/.test(payment.date)), true, course.key);
-  }
-  assert.equal(liveBalances.spanish.remaining, liveBalances.spanish.purchased - liveBalances.spanish.attended);
-  assert.equal(liveBalances.boxing.remaining, liveBalances.boxing.purchased - liveBalances.boxing.attended);
-  for (const row of summary) {
-    const actual = liveBalances[row.course_key];
-    assert.equal(actual.purchased, row.bought_credits, row.course_key + " bought");
-    assert.equal(actual.attended, row.used_credits, row.course_key + " used");
-    assert.equal(actual.remaining, row.remaining_credits, row.course_key + " remaining");
-    assert.equal(actual.payments.length, row.payment_count, row.course_key + " payments");
-    assert.equal(actual.sessions.length, row.session_count, row.course_key + " sessions");
-    assert.equal(actual.spend, row.amount_total, row.course_key + " amount");
-  }
-  assert.equal(liveTables.sessions.length >= BASELINE.spanish.sessions + BASELINE.boxing.sessions, true);
-  assert.equal(liveTables.payments.length >= BASELINE.spanish.payments + BASELINE.boxing.payments, true);
-  if (liveBalances.spanish.sessions.length === BASELINE.spanish.sessions && liveBalances.boxing.sessions.length === BASELINE.boxing.sessions) {
-    assertBaseline(liveCourses);
-    console.log("live balances match the migrated archive, boxing card 7/10");
-  } else {
-    console.log("live sheet has rows beyond the archive; formula check passed");
-  }
   console.log("classes ok");
 })().catch((error) => {
   console.error(error);

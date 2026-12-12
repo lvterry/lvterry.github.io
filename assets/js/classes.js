@@ -1,6 +1,5 @@
-/* 课程页的读表和计算。class.html 只负责画。
-   运行时读 Google 表格的 Courses、Sessions、Payments，不带登录态。
-   不读 Summary，也不读 About。读不到表格时由页面改用标明日期的存档。
+/* 课程页的计算。class.html 只负责画。
+   页面数据来自 _data/classes.yml，构建时注入，打开页面时不读 Google 表格。
    日期只认日历上的年月日，不用会按 UTC 把日期拨到前一天的解析。 */
 (function (root, factory) {
   var api = factory();
