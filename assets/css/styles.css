@@ -703,8 +703,6 @@ footer a { color: var(--muted-color); }
 }
 
 /* Prompts collection */
-.prompts-source-note { margin: -0.75rem 0 2rem; }
-
 .prompt-category { margin-bottom: 2.5rem; }
 
 .prompt-category h2 {

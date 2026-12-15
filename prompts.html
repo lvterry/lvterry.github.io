@@ -16,8 +16,6 @@ bodyClass: prompts-page
     </p>
   </section>
 
-  <p class="weak prompts-source-note">{{ site.data.prompts.source.note }}</p>
-
   {% for category in site.data.prompts.categories %}
   <section class="prompt-category" aria-labelledby="prompt-cat-{{ forloop.index }}">
     <h2 id="prompt-cat-{{ forloop.index }}">{{ category.name }}</h2>
@@ -46,8 +44,6 @@ bodyClass: prompts-page
         {% endif %}
         ·
         <a href="{{ prompt.source_url }}">original post</a>
-        ·
-        <a href="{{ prompt.page_url }}">on AI for UI</a>
       </p>
 
       <pre

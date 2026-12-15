@@ -1,12 +1,11 @@
 # _data/prompts.yml
 # Prompt collection mirrored from https://aiforui.dev/prompts
 # Append new prompts to the matching category. Fields:
-#   title, text, author, author_url, source_url, page_url
+#   title, text, author, author_url, source_url
 
 source:
   name: "AI for UI"
   url: "https://aiforui.dev/prompts"
-  note: "Each prompt links back to its original post and the AI for UI entry."
 
 categories:
 - name: "Polishing what works"
@@ -16,7 +15,6 @@ categories:
     author: "Emil Kowalski"
     author_url: "https://emilkowal.ski"
     source_url: "https://x.com/emilkowalski/status/2120508498236596597"
-    page_url: "https://aiforui.dev/prompts#polish-pass"
 
   - title: "Fix layout shift"
     text: |
@@ -30,21 +28,18 @@ categories:
     author: "Emil Kowalski"
     author_url: "https://emilkowal.ski"
     source_url: "https://x.com/emilkowalski/status/2127799873571336547"
-    page_url: "https://aiforui.dev/prompts#layout-shift"
 
   - title: "Size skeletons to the real UI"
     text: "Audit my skeleton UIs. First measure my loaded UIs in different states with Playwright, then size my Skeleton components to those real UIs"
     author: "Aiden Bai"
     author_url: "https://x.com/aidenybai"
     source_url: "https://x.com/aidenybai/status/2112012000272564532"
-    page_url: "https://aiforui.dev/prompts#skeleton-sizes"
 
   - title: "Keyboard only"
     text: "use this app with the keyboard only. tab through every screen, open every menu, modal and form, and submit each one without touching the mouse. list every spot where focus disappears, gets trapped, skips a control, or lands somewhere you can't see. fix each one with real buttons, labels and a visible focus ring, not tabindex hacks or click handlers on divs."
     author: "Mohak Bajaj"
     author_url: "https://x.com/MohakBajaj5"
     source_url: "https://x.com/MohakBajaj5/status/2130587888920490099"
-    page_url: "https://aiforui.dev/prompts#keyboard-only"
 
 - name: "Taking things out"
   prompts:
@@ -53,21 +48,18 @@ categories:
     author: "Vox"
     author_url: "https://x.com/Voxyz_ai"
     source_url: "https://x.com/Voxyz_ai/status/2113254050170843418"
-    page_url: "https://aiforui.dev/prompts#cut-extra-words"
 
   - title: "Remove the slop"
     text: "remove the 75% of this UI that's agent slop."
     author: "Luke Wroblewski"
     author_url: "https://x.com/LukeW"
     source_url: "https://x.com/LukeW/status/2122490348337565697"
-    page_url: "https://aiforui.dev/prompts#remove-the-slop"
 
   - title: "Rebuild on a scale"
     text: "Run my app, open every page in Chrome yourself and screenshot it. List the 5 biggest hierarchy and density problems first. Then define a spacing scale, type scale and max 5 color tokens. Rebuild using only those. No gradients. Screenshot at 1440 and 390, fix what looks off"
     author: "Vox"
     author_url: "https://x.com/Voxyz_ai"
     source_url: "https://x.com/Voxyz_ai/status/2121981549713457427"
-    page_url: "https://aiforui.dev/prompts#rebuild-on-a-scale"
 
 - name: "State and architecture"
   prompts:
@@ -76,14 +68,12 @@ categories:
     author: "Steve Ruiz"
     author_url: "https://x.com/steveruizok"
     source_url: "https://x.com/steveruizok/status/2116552016218710389"
-    page_url: "https://aiforui.dev/prompts#implicit-state-machines"
 
   - title: "Learn from last week’s bugs"
     text: "Look at the last week of bugfixes. If we were to start this project over from scratch, what architecture decisions or feature adjustments would totally obviate those problems?"
     author: "Steve Ruiz"
     author_url: "https://x.com/steveruizok"
     source_url: "https://x.com/steveruizok/status/2124233664326467953"
-    page_url: "https://aiforui.dev/prompts#last-week-of-bugfixes"
 
 - name: "Performance"
   prompts:
@@ -92,14 +82,12 @@ categories:
     author: "Tobi Lütke"
     author_url: "https://x.com/tobi"
     source_url: "https://x.com/davidsenra/status/2132138897333243911"
-    page_url: "https://aiforui.dev/prompts#missing-10x"
 
   - title: "A smaller first load"
     text: "Do a production build and record the gzipped initial JS and LCP. Find the biggest dependencies and routes, then lazy-load anything not needed on first paint and prefetch it on hover. Verify nothing breaks, then show a before/after table."
     author: "Pontus Abrahamsson"
     author_url: "https://x.com/pontusab"
     source_url: "https://x.com/pontusab/status/2128231120923967979"
-    page_url: "https://aiforui.dev/prompts#smaller-bundle"
 
   - title: "Faster web fonts"
     text: |
@@ -113,7 +101,6 @@ categories:
     author: "Shu Ding"
     author_url: "https://x.com/shuding"
     source_url: "https://x.com/shuding/status/2115855028737200211"
-    page_url: "https://aiforui.dev/prompts#faster-web-fonts"
 
 - name: "Reviewing the work"
   prompts:
@@ -122,21 +109,18 @@ categories:
     author: "Matt Pocock"
     author_url: "https://x.com/mattpocockuk"
     source_url: "https://x.com/mattpocockuk/status/2118313863917564136"
-    page_url: "https://aiforui.dev/prompts#fully-verifiable"
 
   - title: "Everything that’s broken"
     text: "Read this entire project and find everything that’s broken, inconsistent, inefficient, or no longer needed. Fix what you’re sure about and list the rest for me to review."
     author: "Alex Albert"
     author_url: "https://x.com/alexalbert__"
     source_url: "https://x.com/alexalbert__/status/2119884951550386671"
-    page_url: "https://aiforui.dev/prompts#everything-broken"
 
   - title: "Could this be simpler?"
     text: "could this be simpler?"
     author: "DHH"
     author_url: "https://x.com/dhh"
     source_url: "https://x.com/dhh/status/2118712924218773709"
-    page_url: "https://aiforui.dev/prompts#could-this-be-simpler"
 
   - title: "A little delusional"
     text: |
@@ -147,4 +131,3 @@ categories:
     author: "Lauren Tan"
     author_url: "https://x.com/poteto"
     source_url: "https://x.com/poteto/status/2126754224843473374"
-    page_url: "https://aiforui.dev/prompts#a-little-delusional"
