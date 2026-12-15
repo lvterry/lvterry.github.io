@@ -21,6 +21,7 @@ exclude:
   - Gemfile
   - Gemfile.lock
   - tests
+  - vendor
   # Maintainer notes only. jekyll-commonmark-ghpages would otherwise
   # publish docs/*.md as a public HTML page.
   - docs

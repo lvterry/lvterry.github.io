@@ -15,7 +15,7 @@
       {% assign current_url = "/" %}
       {% assign current_type = "location" %}
     {% endif %}
-    {% assign nav_items = "/|Posts,/quotes.html|Quotes,/music.html|Music,/collection.html|Collection,/recommendations.html|Recs,/ai.html|AI Usage" | split: "," %}
+    {% assign nav_items = "/|Posts,/quotes.html|Quotes,/music.html|Music,/collection.html|Collection,/recommendations.html|Recs,/prompts.html|Prompts,/ai.html|AI Usage" | split: "," %}
     {% for item in nav_items %}
       {% assign link = item | split: "|" %}
       <a href="{{ link[0] }}"{% if link[0] == current_url %} aria-current="{{ current_type }}"{% endif %}>{{ link[1] }}</a>

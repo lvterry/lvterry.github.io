@@ -1,0 +1,123 @@
+---
+title: Prompts | Terry Wang
+layout: default
+bodyClass: prompts-page
+---
+
+{% include header.html %}
+
+<main>
+  <section class="page-banner">
+    <h1 class="page-title">Prompts</h1>
+    <p class="page-lead">
+      Useful prompts for building better interfaces with AI.
+      Collected from
+      <a href="{{ site.data.prompts.source.url }}">{{ site.data.prompts.source.name }}</a>.
+    </p>
+  </section>
+
+  <p class="weak prompts-source-note">{{ site.data.prompts.source.note }}</p>
+
+  {% for category in site.data.prompts.categories %}
+  <section class="prompt-category" aria-labelledby="prompt-cat-{{ forloop.index }}">
+    <h2 id="prompt-cat-{{ forloop.index }}">{{ category.name }}</h2>
+
+    {% for prompt in category.prompts %}
+    {% assign prompt_id = prompt.title | slugify %}
+    <article class="prompt-item" id="{{ prompt_id }}">
+      <header class="prompt-item-header">
+        <h3 class="prompt-item-title">{{ prompt.title }}</h3>
+        <button
+          type="button"
+          class="prompt-copy"
+          data-copy-target="prompt-text-{{ prompt_id }}"
+          aria-label="Copy “{{ prompt.title | escape }}”"
+        >
+          Copy
+        </button>
+      </header>
+
+      <p class="prompt-meta weak">
+        by
+        {% if prompt.author_url %}
+        <a href="{{ prompt.author_url }}">{{ prompt.author }}</a>
+        {% else %}
+        {{ prompt.author }}
+        {% endif %}
+        ·
+        <a href="{{ prompt.source_url }}">original post</a>
+        ·
+        <a href="{{ prompt.page_url }}">on AI for UI</a>
+      </p>
+
+      <pre
+        class="prompt-text"
+        id="prompt-text-{{ prompt_id }}"
+      ><code>{{ prompt.text | strip }}</code></pre>
+    </article>
+    {% endfor %}
+  </section>
+  {% endfor %}
+</main>
+
+<script>
+  (function () {
+    var buttons = document.querySelectorAll(".prompt-copy");
+    if (!buttons.length) return;
+
+    function setLabel(button, label) {
+      button.textContent = label;
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text);
+      }
+      return new Promise(function (resolve, reject) {
+        var area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "");
+        area.style.position = "fixed";
+        area.style.top = "-9999px";
+        document.body.appendChild(area);
+        area.select();
+        try {
+          if (!document.execCommand("copy")) throw new Error("copy failed");
+          resolve();
+        } catch (err) {
+          reject(err);
+        } finally {
+          document.body.removeChild(area);
+        }
+      });
+    }
+
+    buttons.forEach(function (button) {
+      var timer = null;
+      button.addEventListener("click", function () {
+        var targetId = button.getAttribute("data-copy-target");
+        var target = targetId ? document.getElementById(targetId) : null;
+        if (!target) return;
+
+        var text = target.textContent || "";
+        copyText(text)
+          .then(function () {
+            setLabel(button, "Copied");
+            button.classList.add("is-copied");
+            if (timer) window.clearTimeout(timer);
+            timer = window.setTimeout(function () {
+              setLabel(button, "Copy");
+              button.classList.remove("is-copied");
+            }, 1600);
+          })
+          .catch(function () {
+            setLabel(button, "Failed");
+            if (timer) window.clearTimeout(timer);
+            timer = window.setTimeout(function () {
+              setLabel(button, "Copy");
+            }, 1600);
+          });
+      });
+    });
+  })();
+</script>
