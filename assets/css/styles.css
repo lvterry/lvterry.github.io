@@ -702,6 +702,85 @@ footer a { color: var(--muted-color); }
   margin: 1.5rem 0 0.5rem;
 }
 
+/* Prompts collection */
+.prompts-source-note { margin: -0.75rem 0 2rem; }
+
+.prompt-category { margin-bottom: 2.5rem; }
+
+.prompt-category h2 {
+  font-size: 1.15rem;
+  margin: 0 0 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.prompt-item {
+  margin: 0 0 1.75rem;
+  padding: 0;
+}
+
+.prompt-item-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.prompt-item-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.prompt-copy {
+  flex: none;
+  margin: 0;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted-color);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  transition: color 100ms ease-out, border-color 100ms ease-out, background-color 100ms ease-out;
+}
+
+.prompt-copy:hover {
+  color: var(--text-color);
+  border-color: var(--muted-color);
+}
+
+.prompt-copy.is-copied {
+  color: var(--text-color);
+  border-color: var(--text-color);
+}
+
+.prompt-meta {
+  margin: 0.35rem 0 0.65rem;
+}
+
+.prompt-text {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--code-bg);
+  color: var(--text-color);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-x: auto;
+}
+
+.prompt-text code {
+  font: inherit;
+  background: none;
+  padding: 0;
+  color: inherit;
+}
+
 /* Portfolio (/p) */
 .portfolio .lang {
   display: flex;
