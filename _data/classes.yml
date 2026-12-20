@@ -104,6 +104,10 @@ courses:
         amount: 4000
         credits: 10
         note: 第4次交费
+      - date: "2026-12-20"
+        amount: 4000
+        credits: 10
+        note: 第5次交费
     sessions:
       - date: "2025-02-08"
       - date: "2025-03-01"
@@ -145,3 +149,4 @@ courses:
       - date: "2026-11-22"
       - date: "2026-11-29"
       - date: "2026-12-13"
+      - date: "2026-12-20"

@@ -4,10 +4,10 @@ const vm = require("node:vm");
 const ClassPage = require("../assets/js/classes.js");
 const { loadClassesYaml } = require("./classes-yaml.cjs");
 
-const TODAY = "2026-12-13";
+const TODAY = "2026-12-20";
 const BASELINE = {
   spanish: { purchased: 44, attended: 36, remaining: 8, payments: 5, spend: 13200, sessions: 36 },
-  boxing: { purchased: 40, attended: 39, remaining: 1, payments: 4, spend: 16000, sessions: 39, onCard: 9, cardSize: 10 }
+  boxing: { purchased: 50, attended: 40, remaining: 10, payments: 5, spend: 20000, sessions: 40, onCard: 0, cardSize: 10 }
 };
 
 function balances(courses, today) {
@@ -34,9 +34,11 @@ function assertBaseline(courses) {
   assert.equal(spanish.onCard, 3);
   assert.equal(spanish.cardSize, 10);
   assert.equal(spanish.sessions.some((session) => session.date === "2026-12-12"), true);
-  assert.equal(got.boxing.sessions.some((session) => session.date === "2026-12-13"), true);
+  assert.equal(got.boxing.sessions.some((session) => session.date === "2026-12-20"), true);
   assert.equal(got.boxing.sessions.some((session) => session.date === "2026-08-31"), false);
-  assert.equal(got.boxing.lastPayment.date, "2026-08-31");
+  assert.equal(got.boxing.lastPayment.date, "2026-12-20");
+  assert.equal(got.boxing.lastPayment.amount, 4000);
+  assert.equal(got.boxing.lastPayment.credits, 10);
 }
 
 const yaml = fs.readFileSync("_data/classes.yml", "utf8");
