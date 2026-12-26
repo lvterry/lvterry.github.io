@@ -4,9 +4,9 @@ const vm = require("node:vm");
 const ClassPage = require("../assets/js/classes.js");
 const { loadClassesYaml } = require("./classes-yaml.cjs");
 
-const TODAY = "2026-12-20";
+const TODAY = "2026-12-26";
 const BASELINE = {
-  spanish: { purchased: 44, attended: 36, remaining: 8, payments: 5, spend: 13200, sessions: 36 },
+  spanish: { purchased: 44, attended: 37, remaining: 7, payments: 5, spend: 13200, sessions: 37 },
   boxing: { purchased: 50, attended: 40, remaining: 10, payments: 5, spend: 20000, sessions: 40, onCard: 0, cardSize: 10 }
 };
 
@@ -30,10 +30,11 @@ function assertBaseline(courses) {
     }
   }
   const spanish = got.spanish;
-  assert.equal(spanish.sessions.filter((session) => session.date > "2026-11-05").length, 3);
-  assert.equal(spanish.onCard, 3);
+  assert.equal(spanish.sessions.filter((session) => session.date > "2026-11-05").length, 4);
+  assert.equal(spanish.onCard, 4);
   assert.equal(spanish.cardSize, 10);
   assert.equal(spanish.sessions.some((session) => session.date === "2026-12-12"), true);
+  assert.equal(spanish.sessions.some((session) => session.date === "2026-12-26"), true);
   assert.equal(got.boxing.sessions.some((session) => session.date === "2026-12-20"), true);
   assert.equal(got.boxing.sessions.some((session) => session.date === "2026-08-31"), false);
   assert.equal(got.boxing.lastPayment.date, "2026-12-20");
